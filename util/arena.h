@@ -46,6 +46,7 @@ typedef struct arena_s {
 	size_t n;
 	size_t len;
 	uint8_t* data;
+	uint8_t* pos;
 } arena_t ;
 
 /**
@@ -64,7 +65,7 @@ static inline void arena_pinit(arena_t *const are, const size_t n) {
 		are->err = ARENA_ERR_ALLOC;
 		return;
 	}
-
+	are->pos = are->data;
 	are->err = ARENA_ERR_OK;
 }
 
@@ -92,6 +93,7 @@ static inline arena_t *arena_init(const size_t n) {
 static inline void arena_reset(arena_t *const are) {
 	if (!are) return;
 	are->len = 0;
+	are->pos = are->data;
 	are->err = ARENA_ERR_OK;
 }
 
@@ -124,11 +126,13 @@ static inline void arena_destroy(arena_t *const are, const bool free_self) {
  */
 static inline void *arena_alloc(arena_t *const are, const size_t len) {
 	if (!are) return NULL;
-	// 2 bytes alloc, cap 4. adding one should return the address at len-1;
-	if (are->len + len >= are->n) {
+	if (len > are->n - are->len) {
 		are->err = ARENA_ERR_ALLOC;
 		return NULL;
 	}
+	void* ret = are->pos;
+	are->pos += len;
+	are->len += len;
 	are->err = ARENA_ERR_OK;
-	return (uint8_t*) are->data + (len-1);
+	return ret;
 }
