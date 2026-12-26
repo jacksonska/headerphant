@@ -96,6 +96,14 @@ Go and Python on 24.04, run:
 make bench BENCH_ARGS="--language go --language python"
 ```
 
+## macOS setup
+
+If Valgrind isn't installed, which is likely on Apple Silicon, `./test.sh` runs
+the tests under Valgrind in a Linux container instead. Install and start
+[Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/),
+then run `./test.sh arena` as normal. The first run takes a minute or so to build
+the image.
+
 ## Tests and Benchmarks
 Each header file has a set of unit tests which will check to make sure it works properly. I would also run your implementation through `valgrind` (the `test.sh` already does this) to make sure you have no memory errors.
 
